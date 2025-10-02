@@ -151,23 +151,36 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
 # Helper functions
 def format_duration(duration_str):
     """Convert YouTube duration to readable format"""
-    # YouTube format: PT4M13S -> 4:13
+    # YouTube format: PT4M13S -> 4:13, PT1H56M -> 1:56:00
     if not duration_str or not duration_str.startswith('PT'):
         return "0:00"
     
     duration_str = duration_str[2:]  # Remove PT
+    hours = 0
     minutes = 0
     seconds = 0
     
+    # Parse hours
+    if 'H' in duration_str:
+        parts = duration_str.split('H')
+        hours = int(parts[0]) if parts[0] else 0
+        duration_str = parts[1] if len(parts) > 1 else ""
+    
+    # Parse minutes
     if 'M' in duration_str:
         parts = duration_str.split('M')
         minutes = int(parts[0]) if parts[0] else 0
         duration_str = parts[1] if len(parts) > 1 else ""
     
+    # Parse seconds
     if 'S' in duration_str:
-        seconds = int(duration_str.replace('S', ''))
+        seconds = int(duration_str.replace('S', '')) if duration_str.replace('S', '') else 0
     
-    return f"{minutes}:{seconds:02d}"
+    # Format output
+    if hours > 0:
+        return f"{hours}:{minutes:02d}:{seconds:02d}"
+    else:
+        return f"{minutes}:{seconds:02d}"
 
 async def store_user_activity(user_id: str, activity_type: str, data: dict):
     """Store user activity for recommendations"""
