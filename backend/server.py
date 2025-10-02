@@ -187,13 +187,18 @@ async def register(user_data: UserCreate):
     if existing_user:
         raise HTTPException(status_code=400, detail="Email already registered")
     
-    # Create user
-    user_dict = user_data.dict()
-    user_dict['password'] = get_password_hash(user_data.password)
-    user = User(**user_dict)
+    # Create user - separate user data for storage from user model for response
+    user_storage_dict = user_data.dict()
+    user_storage_dict['password'] = get_password_hash(user_data.password)
+    user_storage_dict['id'] = str(uuid.uuid4())
+    user_storage_dict['created_at'] = datetime.now(timezone.utc)
     
-    await db.users.insert_one(user.dict())
-    return user
+    # Store user with password
+    await db.users.insert_one(user_storage_dict)
+    
+    # Return user without password
+    user_response_dict = {k: v for k, v in user_storage_dict.items() if k != 'password'}
+    return User(**user_response_dict)
 
 @api_router.post("/auth/login", response_model=Token)
 async def login(user_data: UserLogin):
