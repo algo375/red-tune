@@ -209,6 +209,7 @@ async def get_current_user_info(current_user: User = Depends(get_current_user)):
 @api_router.get("/music/search", response_model=SearchResponse)
 @limiter.limit("30/minute")
 async def search_music(
+    request: Request,
     q: str,
     max_results: int = 20,
     current_user: User = Depends(get_current_user)
