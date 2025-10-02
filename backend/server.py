@@ -16,7 +16,7 @@ from typing import List, Optional, Dict, Any
 import uuid
 from datetime import datetime, timezone, timedelta
 from jose import JWTError, jwt
-from passlib.context import CryptContext
+import hashlib
 import asyncio
 
 # Setup
@@ -37,12 +37,6 @@ YOUTUBE_API_VERSION = "v3"
 SECRET_KEY = "redwave_secret_key_for_jwt"
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
-
-pwd_context = CryptContext(
-    schemes=["bcrypt"], 
-    deprecated="auto",
-    bcrypt__rounds=12
-)
 security = HTTPBearer()
 
 # Rate limiting
