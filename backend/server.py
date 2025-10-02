@@ -260,7 +260,7 @@ async def search_music(
 
 @api_router.get("/music/trending", response_model=SearchResponse)
 @limiter.limit("10/minute")
-async def get_trending_music(max_results: int = 20):
+async def get_trending_music(request: Request, max_results: int = 20):
     """Get trending music tracks"""
     youtube = get_youtube_service()
     
