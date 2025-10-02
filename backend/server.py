@@ -113,16 +113,13 @@ class SearchResponse(BaseModel):
 
 # Auth Functions
 def verify_password(plain_password, hashed_password):
-    # Bcrypt has a 72-byte limit, so truncate if necessary
-    if len(plain_password.encode('utf-8')) > 72:
-        plain_password = plain_password[:72]
-    return pwd_context.verify(plain_password, hashed_password)
+    # Use SHA-256 for password verification
+    password_hash = hashlib.sha256((plain_password + SECRET_KEY).encode()).hexdigest()
+    return password_hash == hashed_password
 
 def get_password_hash(password):
-    # Bcrypt has a 72-byte limit, so truncate if necessary
-    if len(password.encode('utf-8')) > 72:
-        password = password[:72]
-    return pwd_context.hash(password)
+    # Use SHA-256 for password hashing
+    return hashlib.sha256((password + SECRET_KEY).encode()).hexdigest()
 
 def create_access_token(data: dict):
     to_encode = data.copy()
