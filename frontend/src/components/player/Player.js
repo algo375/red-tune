@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import ReactPlayer from 'react-player/youtube';
+import ReactPlayer from 'react-player';
 import {
   setIsPlaying,
   setDuration,
